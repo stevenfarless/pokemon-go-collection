@@ -121,7 +121,6 @@
     if (item.freshness !== "fresh") return false;
     const dataset = Date.parse(item.dataset_timestamp || "");
     if (!Number.isFinite(dataset)) return false;
-    // Results are also verified against data/external/index.json at load.
     return dataset <= now;
   }
 

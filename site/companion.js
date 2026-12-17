@@ -316,11 +316,14 @@
     const tableCard = documentObject.querySelector(".table-card");
     if (!body || !tableCard) return;
 
-    const cards = documentObject.createElement("div");
-    cards.id = "mobile-results";
-    cards.className = "mobile-results";
-    cards.setAttribute("aria-label", "Pokémon results");
-    tableCard.after(cards);
+    const cards = documentObject.getElementById("mobile-results") || (() => {
+      const el = documentObject.createElement("div");
+      el.id = "mobile-results";
+      el.className = "mobile-results";
+      el.setAttribute("aria-label", "Pokémon results");
+      tableCard.after(el);
+      return el;
+    })();
 
     const detailDialog = createDialog(documentObject, "pokemon-detail-dialog", "Pokémon details");
     const compareDialog = createDialog(documentObject, "pokemon-compare-dialog", "Pokémon comparison");
