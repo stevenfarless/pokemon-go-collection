@@ -247,11 +247,16 @@
     async load() {
       if (this.records) return this.records;
       if (!this.promise) {
-        this.promise = this.root.fetch("data/pokemon.json")
-          .then((response) => {
+        // Reuse the Collection page's shared load when present so the
+        // canonical payload is fetched and parsed once per page.
+        const shared = this.root.CollectionDataPromise
+          ? Promise.resolve(this.root.CollectionDataPromise).catch(() => null)
+          : Promise.resolve(null);
+        this.promise = shared
+          .then((payload) => payload || this.root.fetch("data/pokemon.json").then((response) => {
             if (!response.ok) throw new Error("Collection records could not be loaded");
             return response.json();
-          })
+          }))
           .then((payload) => {
             this.records = payload.records || [];
             const counts = new Map();
@@ -421,6 +426,9 @@
 
     function decorate() {
       const rows = [...body.querySelectorAll("tr")];
+      // Release the reserved viewport height once real cards render, so the
+      // footer is never pushed through the viewport during startup.
+      if (rows.length) cards.classList.add("is-rendered");
       cards.innerHTML = rows.map((row, index) => {
         const cells = row.cells;
         const identity = cells[0]?.querySelector("strong")?.textContent || "Unknown";

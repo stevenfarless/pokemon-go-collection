@@ -1032,15 +1032,16 @@ async function initialize() {
     pageLabel: byId("page-label"),
   });
 
+  const collectionPromise = loadCollection();
+  const summaryPromise = fetch("data/collection-summary.json").then((response) => {
+    if (!response.ok) throw new Error("Collection data could not be loaded");
+    return response.json();
+  });
+
   try {
-    const [collectionResponse, summaryResponse] = await Promise.all([
-      fetch("data/pokemon.json"),
-      fetch("data/collection-summary.json"),
-    ]);
-    if (!collectionResponse.ok || !summaryResponse.ok) throw new Error("Collection data could not be loaded");
-    const collection = await collectionResponse.json();
+    const [collection, summary] = await Promise.all([collectionPromise, summaryPromise]);
     state.records = collection.records;
-    state.summary = await summaryResponse.json();
+    state.summary = summary;
     populateDynamicOptions();
     loadUrlState();
     renderSummary();
@@ -1053,6 +1054,23 @@ async function initialize() {
   }
 }
 
+// One shared collection load for the whole page: companion and
+// action-workflows await this promise instead of fetching and parsing the
+// multi-megabyte payload a second time. Started at script evaluation,
+// before later deferred scripts install, not on DOMContentLoaded.
+let collectionPromise = null;
+function loadCollection() {
+  if (!collectionPromise) {
+    collectionPromise = fetch("data/pokemon.json").then((response) => {
+      if (!response.ok) throw new Error("Collection data could not be loaded");
+      return response.json();
+    });
+    globalThis.CollectionDataPromise = collectionPromise;
+  }
+  return collectionPromise;
+}
+
 if (typeof document !== "undefined") {
+  loadCollection();
   document.addEventListener("DOMContentLoaded", initialize);
 }

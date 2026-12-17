@@ -255,10 +255,14 @@
     if (!body) return;
     let pokemon;
     try {
-      pokemon = await root.fetch("data/pokemon.json").then((response) => {
-        if (!response.ok) throw new Error(`Collection records returned HTTP ${response.status}`);
-        return response.json();
-      });
+      // Reuse the Collection page's shared load when present; fetching the
+      // canonical payload again here doubled startup transfer and parsing.
+      pokemon = root.CollectionDataPromise
+        ? await root.CollectionDataPromise
+        : await root.fetch("data/pokemon.json").then((response) => {
+          if (!response.ok) throw new Error(`Collection records returned HTTP ${response.status}`);
+          return response.json();
+        });
     } catch { return; }
     const records = pokemon.records || [];
     let decisionMap = null;

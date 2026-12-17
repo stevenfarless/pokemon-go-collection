@@ -841,17 +841,23 @@
 
   function installUtilityBar(root) {
     const documentObject = root.document;
-    if (documentObject.getElementById("product-utility-bar")) return documentObject.getElementById("product-utility-bar");
-    const bar = element(documentObject, "nav", "product-utility-bar");
+    // The Collection page ships an empty bar in its HTML so inserting the
+    // links cannot shift the content below it; fill that bar in place.
+    const existing = documentObject.getElementById("product-utility-bar");
+    const bar = existing || element(documentObject, "nav", "product-utility-bar");
     bar.id = "product-utility-bar";
     bar.setAttribute("aria-label", "Global collection utilities");
-    const today = element(documentObject, "a", "product-utility-link", "Today");
-    today.href = "today.html";
-    const reference = element(documentObject, "a", "product-utility-link", "Reference");
-    reference.href = "reference.html";
-    bar.append(today, reference);
-    const header = documentObject.querySelector(".site-header, .product-page-header, header");
-    if (header) header.after(bar); else documentObject.body.prepend(bar);
+    if (!bar.querySelector("a")) {
+      const today = element(documentObject, "a", "product-utility-link", "Today");
+      today.href = "today.html";
+      const reference = element(documentObject, "a", "product-utility-link", "Reference");
+      reference.href = "reference.html";
+      bar.append(today, reference);
+    }
+    if (!existing) {
+      const header = documentObject.querySelector(".site-header, .product-page-header, header");
+      if (header) header.after(bar); else documentObject.body.prepend(bar);
+    }
     return bar;
   }
 
