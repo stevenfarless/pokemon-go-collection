@@ -839,8 +839,8 @@
 
   function installUtilityBar(root) {
     const documentObject = root.document;
-    const existing = documentObject.getElementById("product-utility-bar");
-    if (existing) return existing;
+    const existing=documentObject.getElementById("product-utility-bar");
+    if(existing)return existing;
     const bar = element(documentObject, "nav", "product-utility-bar");
     bar.id = "product-utility-bar";
     bar.setAttribute("aria-label", "Global collection utilities");

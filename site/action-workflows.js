@@ -255,7 +255,7 @@
     if (!body) return;
     let pokemon;
     try {
-      pokemon = await Promise.resolve(root.CollectionData).catch(() => null) || await root.fetch("data/pokemon.json").then((response) => {
+      pokemon=await Promise.resolve(root.CollectionData).catch(()=>null)||await root.fetch("data/pokemon.json").then((response) => {
         if (!response.ok) throw new Error(`Collection records returned HTTP ${response.status}`);
         return response.json();
       });

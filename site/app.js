@@ -1050,7 +1050,7 @@ async function initialize() {
     elements.resultCount.textContent = "Collection data could not be loaded";
     elements.body.innerHTML = '<tr><td colspan="8">The dashboard data failed to load. Use the CSV or JSON download links above.</td></tr>';
   } finally {
-    elements.body.dataset.loaded = "1";
+    elements.body.dataset.loaded="1";
   }
 }
 

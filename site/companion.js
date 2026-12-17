@@ -247,7 +247,7 @@
     async load() {
       if (this.records) return this.records;
       if (!this.promise) {
-        this.promise = Promise.resolve(this.root.CollectionData).catch(() => null)
+        this.promise=Promise.resolve(this.root.CollectionData).catch(()=>null)
           .then((payload) => payload || this.root.fetch("data/pokemon.json").then((response) => {
             if (!response.ok) throw new Error("Collection records could not be loaded");
             return response.json();
@@ -424,7 +424,7 @@
 
     function decorate() {
       const rows = [...body.querySelectorAll("tr")];
-      if (rows.length || body.dataset.loaded) cards.classList.add("is-rendered");
+      if(rows.length||body.dataset.loaded)cards.classList.add("is-rendered");
       cards.innerHTML = rows.map((row, index) => {
         const cells = row.cells;
         const identity = cells[0]?.querySelector("strong")?.textContent || "Unknown";
