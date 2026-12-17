@@ -10,12 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ConnectivityProbeTests(unittest.TestCase):
-    def test_probe_uses_get_manifest_instead_of_head_navigation(self) -> None:
+    def test_probe_uses_head_manifest_instead_of_head_navigation(self) -> None:
+        # Reachability only: HEAD on the manifest file avoids downloading the
+        # full registry payload on every load. The earlier false-offline bug
+        # was a HEAD against the root navigation URL, not a static file.
         probe = foundation_build._OFFLINE_CONNECTIVITY_PROBE
         self.assertIn('new URL("data/build-manifest.json", location.href)', probe)
         self.assertIn('target.searchParams.set("connectivity"', probe)
-        self.assertIn('method: "GET"', probe)
-        self.assertNotIn('method: "HEAD"', probe)
+        self.assertIn('method: "HEAD"', probe)
         self.assertNotIn('fetch(location.href', probe)
 
     def test_service_worker_keeps_connectivity_probe_network_only(self) -> None:

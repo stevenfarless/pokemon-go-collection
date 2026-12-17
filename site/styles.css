@@ -271,6 +271,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .sort-actions button { min-height: 2.3rem; padding: 0.4rem 0.55rem; }
 .sort-summary { color: var(--muted); font-size: 0.78rem; }
 
+summary { scroll-margin-top: 4rem; }
 .table-card { border: 1px solid var(--line); border-radius: 0.85rem; overflow: hidden; background: var(--surface); }
 .table-scroll { overflow: auto; max-height: calc(100dvh - 11rem); }
 table { width: 100%; min-width: 1040px; border-collapse: collapse; }

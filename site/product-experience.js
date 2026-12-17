@@ -121,8 +121,6 @@
     if (item.freshness !== "fresh") return false;
     const dataset = Date.parse(item.dataset_timestamp || "");
     if (!Number.isFinite(dataset)) return false;
-    // Search index lacks a category-specific policy by design, so current results are
-    // also verified against data/external/index.json when the palette loads.
     return dataset <= now;
   }
 
@@ -841,7 +839,8 @@
 
   function installUtilityBar(root) {
     const documentObject = root.document;
-    if (documentObject.getElementById("product-utility-bar")) return documentObject.getElementById("product-utility-bar");
+    const existing=documentObject.getElementById("product-utility-bar");
+    if(existing)return existing;
     const bar = element(documentObject, "nav", "product-utility-bar");
     bar.id = "product-utility-bar";
     bar.setAttribute("aria-label", "Global collection utilities");
