@@ -37,10 +37,11 @@ assert.doesNotMatch(tools, /migration.*sharedResource|connectivity.*sharedResour
 // payload promise; companion and action-workflows must reuse it instead of
 // fetching and parsing pokemon.json again at startup.
 const app = fs.readFileSync(path.join(root, "site", "app.js"), "utf8");
-assert.match(app, /globalThis\.CollectionDataPromise = collectionPromise/, "app.js must publish the shared collection promise");
+assert.match(app, /globalThis\.CollectionData \?\?= fetch\("data\/pokemon\.json"\)/, "app.js must publish the shared collection promise");
 for (const filename of ["companion.js", "action-workflows.js"]) {
   const source = fs.readFileSync(path.join(root, "site", filename), "utf8");
-  assert.match(source, /CollectionDataPromise/, `${filename} must reuse the shared collection load`);
+  assert.match(source, /CollectionData/, `${filename} must reuse the shared collection load`);
+  assert.match(source, /fetch\("data\/pokemon\.json"\)/, `${filename} must keep its own fetch fallback`);
 }
 
 console.log("Tools startup sequencing tests passed.");

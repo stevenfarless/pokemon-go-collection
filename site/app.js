@@ -1032,16 +1032,14 @@ async function initialize() {
     pageLabel: byId("page-label"),
   });
 
-  const collectionPromise = loadCollection();
-  const summaryPromise = fetch("data/collection-summary.json").then((response) => {
-    if (!response.ok) throw new Error("Collection data could not be loaded");
-    return response.json();
-  });
-
   try {
-    const [collection, summary] = await Promise.all([collectionPromise, summaryPromise]);
+    const [collection, summaryResponse] = await Promise.all([
+      loadCollection(),
+      fetch("data/collection-summary.json"),
+    ]);
+    if (!summaryResponse.ok) throw new Error("Collection data could not be loaded");
     state.records = collection.records;
-    state.summary = summary;
+    state.summary = await summaryResponse.json();
     populateDynamicOptions();
     loadUrlState();
     renderSummary();
@@ -1051,23 +1049,18 @@ async function initialize() {
   } catch (error) {
     elements.resultCount.textContent = "Collection data could not be loaded";
     elements.body.innerHTML = '<tr><td colspan="8">The dashboard data failed to load. Use the CSV or JSON download links above.</td></tr>';
+  } finally {
+    elements.body.dataset.loaded = "1";
   }
 }
 
-// One shared collection load for the whole page: companion and
-// action-workflows await this promise instead of fetching and parsing the
-// multi-megabyte payload a second time. Started at script evaluation,
-// before later deferred scripts install, not on DOMContentLoaded.
-let collectionPromise = null;
 function loadCollection() {
-  if (!collectionPromise) {
-    collectionPromise = fetch("data/pokemon.json").then((response) => {
-      if (!response.ok) throw new Error("Collection data could not be loaded");
-      return response.json();
-    });
-    globalThis.CollectionDataPromise = collectionPromise;
-  }
-  return collectionPromise;
+  const data = globalThis.CollectionData ??= fetch("data/pokemon.json").then((r) => {
+    if (!r.ok) throw new Error("Collection data could not be loaded");
+    return r.json();
+  });
+  data.catch(() => {});
+  return data;
 }
 
 if (typeof document !== "undefined") {

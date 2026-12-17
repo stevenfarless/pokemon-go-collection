@@ -133,16 +133,18 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
   // Keep the canonical connectivity probe network-only. Tests and the offline
   // detector intentionally depend on this exact branch remaining independent.
+  // Above the method guard: the probe is a HEAD request.
   if (url.searchParams.has("connectivity")) {
     event.respondWith(fetch(event.request));
     return;
   }
+
+  if (event.request.method !== "GET") return;
 
   // Diagnostics probes are also network-only, but remain a separate contract so
   // extending diagnostics cannot accidentally alter connectivity detection.
