@@ -123,7 +123,7 @@
     $("previous-page").disabled = currentPage <= 1;
     $("next-page").disabled = currentPage >= pageCount;
     controls.collection.innerHTML = pageRecords.map((record) => {
-      const detail = [record.form, record.cp === null ? "" : `CP ${record.cp}`].filter(Boolean).join(" · ");
+      const detail = [record.form, record.shiny ? "Shiny" : "", record.cp === null ? "" : `CP ${record.cp}`].filter(Boolean).join(" · ");
       const iv = record.ivPercent === null ? "IV not recorded" : `${Number(record.ivPercent).toFixed(1)}% IV`;
       const stars = record.stars === null ? "★ not recorded" : `${"★".repeat(record.stars)}${"☆".repeat(4 - record.stars)}`;
       return `<button class="card" type="button" data-record-id="${escapeHtml(record.id)}" aria-label="View ${escapeHtml(record.name)} details">
