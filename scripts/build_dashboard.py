@@ -41,6 +41,7 @@ try:
         publish_static_api,
     )
     from .collection_shards import publish_collection_shards
+    from .v2_collection import publish_v2_index
     from .decision_support import publish_decision_support
     from .decision_support_contracts import publish_decision_support_schemas
     from .external_game_data import publish_external_framework
@@ -80,6 +81,7 @@ except ImportError:
         publish_static_api,
     )
     from collection_shards import publish_collection_shards
+    from v2_collection import publish_v2_index
     from decision_support import publish_decision_support
     from decision_support_contracts import publish_decision_support_schemas
     from external_game_data import publish_external_framework
@@ -143,6 +145,7 @@ def build(repository_root: Path, output_dir: Path) -> dict[str, Any]:
     manifest = finalize(repository_root, output_dir, manifest)
 
     shard_index = publish_collection_shards(output_dir, manifest)
+    publish_v2_index(output_dir, shard_index)
     publish_species_family_resources(output_dir, manifest)
     publish_derived_views(output_dir, manifest)
     publish_history(repository_root, output_dir, manifest)
