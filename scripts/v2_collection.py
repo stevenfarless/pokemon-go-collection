@@ -65,6 +65,7 @@ def publish_v2_index(output_dir: Path, shard_index: Mapping[str, Any]) -> dict[s
                 "form": str(record.get("form") or ""),
                 "stars": _stars(total),
                 "ivPercent": ivs.get("average_percent"),
+                "shiny": bool(record.get("shiny") or (record.get("status") or {}).get("shiny")),
                 "cp": record.get("cp"),
                 "caughtDate": dates.get("catch"),
                 "shard": str(shard_entry["path"]),
