@@ -247,11 +247,11 @@
     async load() {
       if (this.records) return this.records;
       if (!this.promise) {
-        this.promise = this.root.fetch("data/pokemon.json")
-          .then((response) => {
+        this.promise=Promise.resolve(this.root.CollectionData).catch(()=>null)
+          .then((payload) => payload || this.root.fetch("data/pokemon.json").then((response) => {
             if (!response.ok) throw new Error("Collection records could not be loaded");
             return response.json();
-          })
+          }))
           .then((payload) => {
             this.records = payload.records || [];
             const counts = new Map();
@@ -316,11 +316,14 @@
     const tableCard = documentObject.querySelector(".table-card");
     if (!body || !tableCard) return;
 
-    const cards = documentObject.createElement("div");
-    cards.id = "mobile-results";
-    cards.className = "mobile-results";
-    cards.setAttribute("aria-label", "Pokémon results");
-    tableCard.after(cards);
+    const cards = documentObject.getElementById("mobile-results") || (() => {
+      const el = documentObject.createElement("div");
+      el.id = "mobile-results";
+      el.className = "mobile-results";
+      el.setAttribute("aria-label", "Pokémon results");
+      tableCard.after(el);
+      return el;
+    })();
 
     const detailDialog = createDialog(documentObject, "pokemon-detail-dialog", "Pokémon details");
     const compareDialog = createDialog(documentObject, "pokemon-compare-dialog", "Pokémon comparison");
@@ -421,6 +424,7 @@
 
     function decorate() {
       const rows = [...body.querySelectorAll("tr")];
+      if(rows.length||body.dataset.loaded)cards.classList.add("is-rendered");
       cards.innerHTML = rows.map((row, index) => {
         const cells = row.cells;
         const identity = cells[0]?.querySelector("strong")?.textContent || "Unknown";
@@ -463,7 +467,7 @@
     });
 
     decorate();
-    new MutationObserver(decorate).observe(body, { childList: true });
+    new MutationObserver(decorate).observe(body,{childList:true,attributes:true});
   }
 
   function installSavedViews(root) {

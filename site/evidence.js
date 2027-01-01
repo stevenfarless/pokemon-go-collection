@@ -5,7 +5,7 @@
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.CollectionEvidence = api;
   if (root?.document) {
-    const start = () => api.install(root);
+    const start=()=>(root.requestIdleCallback||setTimeout)(()=>api.install(root));
     if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", start, { once: true });
     else start();
   }

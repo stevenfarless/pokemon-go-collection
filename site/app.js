@@ -1033,12 +1033,11 @@ async function initialize() {
   });
 
   try {
-    const [collectionResponse, summaryResponse] = await Promise.all([
-      fetch("data/pokemon.json"),
+    const [collection, summaryResponse] = await Promise.all([
+      loadCollection(),
       fetch("data/collection-summary.json"),
     ]);
-    if (!collectionResponse.ok || !summaryResponse.ok) throw new Error("Collection data could not be loaded");
-    const collection = await collectionResponse.json();
+    if (!summaryResponse.ok) throw new Error("Collection data could not be loaded");
     state.records = collection.records;
     state.summary = await summaryResponse.json();
     populateDynamicOptions();
@@ -1050,9 +1049,21 @@ async function initialize() {
   } catch (error) {
     elements.resultCount.textContent = "Collection data could not be loaded";
     elements.body.innerHTML = '<tr><td colspan="8">The dashboard data failed to load. Use the CSV or JSON download links above.</td></tr>';
+  } finally {
+    elements.body.dataset.loaded="1";
   }
 }
 
+function loadCollection() {
+  const data = globalThis.CollectionData ??= fetch("data/pokemon.json").then((r) => {
+    if (!r.ok) throw new Error("Collection data could not be loaded");
+    return r.json();
+  });
+  data.catch(() => {});
+  return data;
+}
+
 if (typeof document !== "undefined") {
+  loadCollection();
   document.addEventListener("DOMContentLoaded", initialize);
 }

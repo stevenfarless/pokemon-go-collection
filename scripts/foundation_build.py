@@ -76,8 +76,11 @@ _OFFLINE_CONNECTIVITY_PROBE = """<script data-offline-connectivity-probe>
     try {
       const target = new URL("data/build-manifest.json", location.href);
       target.searchParams.set("connectivity", String(Date.now()));
+      // HEAD on the manifest file: reachability only, without downloading
+      // the full registry payload on every load. (The earlier false-offline
+      // bug was a HEAD against the root navigation URL, not a static file.)
       const response = await fetch(target, {
-        method: "GET",
+        method: "HEAD",
         cache: "no-store",
         credentials: "same-origin",
       });
