@@ -90,8 +90,8 @@
     },
     {
       "id": "node-build-test-dependencies",
-      "source": {"project": "npm build/test dependency set", "url": "https://www.npmjs.com/", "exact_version": "git-blob:d79ab7b96d649f3c23016a1e2903031489cd094a", "version_date": "2026-12-17", "fingerprint_path": "package-lock.json"},
-      "review": {"status": "reviewed", "reviewed_at": "2026-12-17", "basis": "Exact versions and declared license identifiers are inventoried from package-lock.json during the build provenance audit. These packages are development/test tooling and are not loaded from third-party origins at runtime.", "reference": "https://github.com/stevenfarless/pokemon-go-collection/blob/main/package-lock.json"},
+      "source": {"project": "npm build/test dependency set", "url": "https://www.npmjs.com/", "exact_version": "git-blob:93f79063bc28bc3416104d471b075b230c1eb41f", "version_date": "2026-12-31", "fingerprint_path": "package-lock.json"},
+      "review": {"status": "reviewed", "reviewed_at": "2026-12-31", "basis": "Exact versions and declared license identifiers are inventoried from package-lock.json during the build provenance audit. These packages are development/test tooling and are not loaded from third-party origins at runtime.", "reference": "https://github.com/stevenfarless/pokemon-go-collection/blob/main/package-lock.json"},
       "attribution": {"required": false, "text": "Per-package license metadata is published in the machine-readable provenance index; package license files remain governed by their upstream distributions.", "notice_path": null},
       "permissions": {"redistribution_allowed": false, "redistribution_scope": "No npm package bundle is intentionally redistributed by the static application; dependency metadata is inventoried for maintenance.", "modification_allowed": false, "upstream_prose_included": false, "upstream_images_included": false, "upstream_visual_assets_included": false},
       "classification": "Build/test tooling",
