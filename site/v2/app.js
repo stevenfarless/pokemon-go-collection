@@ -14,6 +14,8 @@
   let records = [];
   let imported = false;
   let previousImport = null;
+  let currentPage = 1;
+  const PAGE_SIZE = 60;
   const shardCache = new Map();
 
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -110,9 +112,17 @@
     }
     if (!visible.length) {
       controls.collection.innerHTML = '<p class="empty">No Pokémon match these filters. Clear filters to see the full collection.</p>';
+      $("pagination").hidden = true;
       return;
     }
-    controls.collection.innerHTML = visible.map((record) => {
+    const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+    currentPage = Math.min(currentPage, pageCount);
+    const pageRecords = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    $("pagination").hidden = pageCount <= 1;
+    $("page-label").textContent = `Page ${currentPage} of ${pageCount}`;
+    $("previous-page").disabled = currentPage <= 1;
+    $("next-page").disabled = currentPage >= pageCount;
+    controls.collection.innerHTML = pageRecords.map((record) => {
       const detail = [record.form, record.cp === null ? "" : `CP ${record.cp}`].filter(Boolean).join(" · ");
       const iv = record.ivPercent === null ? "IV not recorded" : `${Number(record.ivPercent).toFixed(1)}% IV`;
       const stars = record.stars === null ? "★ not recorded" : `${"★".repeat(record.stars)}${"☆".repeat(4 - record.stars)}`;
@@ -174,13 +184,15 @@
     }
   }
 
-  controls.search.addEventListener("input", () => { saveFilters(); render(); });
-  controls.stars.addEventListener("change", () => { saveFilters(); render(); });
-  controls.iv.addEventListener("change", () => { saveFilters(); render(); });
-  controls.sort.addEventListener("change", () => { saveFilters(); render(); });
+  controls.search.addEventListener("input", () => { currentPage = 1; saveFilters(); render(); });
+  controls.stars.addEventListener("change", () => { currentPage = 1; saveFilters(); render(); });
+  controls.iv.addEventListener("change", () => { currentPage = 1; saveFilters(); render(); });
+  controls.sort.addEventListener("change", () => { currentPage = 1; saveFilters(); render(); });
+  $("previous-page").addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); render(); });
+  $("next-page").addEventListener("click", () => { currentPage += 1; render(); });
   $("clear").addEventListener("click", () => {
     controls.search.value = ""; controls.stars.checked = false; controls.iv.checked = false;
-    controls.sort.value = "dex"; saveFilters(); render(); controls.search.focus();
+    controls.sort.value = "dex"; currentPage = 1; saveFilters(); render(); controls.search.focus();
   });
   controls.collection.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-record-id]");
@@ -208,7 +220,7 @@
       const raw = JSON.parse(await file.text());
       const next = normalizeImported(raw);
       previousImport = { records, imported };
-      records = next; imported = true; persistImported(); render();
+      records = next; imported = true; currentPage = 1; persistImported(); render();
       controls.status.textContent = `Imported ${records.length.toLocaleString()} records. `;
       const undo = document.createElement("button");
       undo.type = "button"; undo.textContent = "Undo import";
